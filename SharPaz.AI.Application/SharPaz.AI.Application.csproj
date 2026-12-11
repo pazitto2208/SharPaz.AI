@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SharPaz.AI.Storage\SharPaz.AI.Storage.csproj" />
+    <ProjectReference Include="..\SharPaz.AI.Agents\SharPaz.AI.Agents.csproj" />
+    <ProjectReference Include="..\SharPaz.AI.DataAccess\SharPaz.AI.DataAccess.csproj" />
+    <ProjectReference Include="..\SharPaz.AI.Document\SharPaz.AI.Document.csproj" />
+    <ProjectReference Include="..\SharPaz.AI.Search\SharPaz.AI.Search.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.OpenApi" Version="2.12.2" />
+    <PackageReference Include="Microsoft.OpenApi.Readers" Version="2.0.0-preview.13" />
+  </ItemGroup>
+</Project>

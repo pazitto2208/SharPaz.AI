@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <Authors>Eduardo Pazitto Neves</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+</Project>

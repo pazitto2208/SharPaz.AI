@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="SharPaz.AI.Agents/SharPaz.AI.Agents.csproj" />
+  <Project Path="SharPaz.AI.API/SharPaz.AI.API.csproj" />
+  <Project Path="SharPaz.AI.Application/SharPaz.AI.Application.csproj" />
+  <Project Path="SharPaz.AI.DataAccess/SharPaz.AI.DataAccess.csproj" />
+  <Project Path="SharPaz.AI.Document/SharPaz.AI.Document.csproj" />
+  <Project Path="SharPaz.AI.Search/SharPaz.AI.Search.csproj" />
+  <Project Path="SharPaz.AI.Storage/SharPaz.AI.Storage.csproj" />
+</Solution>
