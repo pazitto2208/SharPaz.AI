@@ -44,7 +44,7 @@ public sealed class OpenApiToolsProvider : AIContextProvider
 
         foreach (var configuration in configurations)
         {
-            var document = await ReadOpenApiDocumentAsync(configuration.OpenApiUrl, cancellationToken);
+            var document = await ReadOpenApiDocumentAsync(configuration, cancellationToken);
             foreach (var (path, pathItem) in document.Paths)
             {
                 var operations = pathItem.Operations
@@ -102,13 +102,16 @@ public sealed class OpenApiToolsProvider : AIContextProvider
         };
     }
 
-    private static async Task<OpenApiDocument> ReadOpenApiDocumentAsync(string openApiUrl, CancellationToken cancellationToken)
+    private static async Task<OpenApiDocument> ReadOpenApiDocumentAsync(
+        AIAgentOpenApiToolDto configuration,
+        CancellationToken cancellationToken)
     {
-        var uri = ValidateOutboundUri(openApiUrl);
+        var uri = ValidateOutboundUri(configuration.OpenApiUrl);
         using var request = new HttpRequestMessage(HttpMethod.Get, uri);
         request.Headers.Accept.ParseAdd("application/json");
         request.Headers.Accept.ParseAdd("application/yaml");
         request.Headers.Accept.ParseAdd("application/vnd.oai.openapi");
+        AddAuthenticationHeaders(request, configuration);
 
         using var response = await SharedHttpClient.SendAsync(
             request,
@@ -611,6 +614,13 @@ public sealed class OpenApiToolsProvider : AIContextProvider
             }
         }
 
+        AddAuthenticationHeaders(request, configuration);
+    }
+
+    private static void AddAuthenticationHeaders(
+        HttpRequestMessage request,
+        AIAgentOpenApiToolDto configuration)
+    {
         if (configuration.AuthenticationType == AIAgentOpenApiToolAuthenticationTypeEnum.ApiKey
             && !string.IsNullOrWhiteSpace(configuration.ApiKeyHeaderName)
             && !string.IsNullOrWhiteSpace(configuration.AuthenticationSecret))

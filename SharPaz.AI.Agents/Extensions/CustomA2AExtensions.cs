@@ -24,7 +24,10 @@ namespace SharPaz.AI.Agents.Extensions
             return new Message
             {
                 MessageId = chatMessage.MessageId ?? Guid.NewGuid().ToString("N"),
-                Parts = chatMessage.Contents.Select(ToCustomPart).ToList(),
+                Parts = chatMessage.Contents
+                    .Where(content => content is not TextReasoningContent)
+                    .Select(ToCustomPart)
+                    .ToList(),
                 Role = chatMessage.Role == ChatRole.User ? Role.User : Role.Agent,
             };
         }
@@ -120,7 +123,10 @@ namespace SharPaz.AI.Agents.Extensions
                 {
                     Role = responseUpdate.Role == ChatRole.User ? Role.User : Role.Agent,
                     MessageId = responseUpdate.MessageId ?? Guid.NewGuid().ToString(),
-                    Parts = responseUpdate.Contents.Select(c => c.ToCustomPart()).ToList(),
+                    Parts = responseUpdate.Contents
+                        .Where(content => content is not TextReasoningContent)
+                        .Select(c => c.ToCustomPart())
+                        .ToList(),
                 },
             };
         }
@@ -187,7 +193,7 @@ namespace SharPaz.AI.Agents.Extensions
             {
                 var messageContent = message.Contents.FirstOrDefault();
 
-                if (messageContent is null or FunctionResultContent) continue;
+                if (messageContent is null or FunctionResultContent or TextReasoningContent) continue;
 
                 if (messageContent is FunctionCallContent functionCallContent)
                 {

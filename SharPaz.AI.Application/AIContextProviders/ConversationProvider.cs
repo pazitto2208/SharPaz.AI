@@ -13,19 +13,22 @@ namespace SharPaz.AI.Application.AIContextProviders
         private readonly IAIAgent _agent;
         private readonly IAIAgent _conversationTitleAgent;
         private readonly IConversationService _conversationService;
+        private readonly bool _generateTitle;
 
         public ConversationProvider
         (
             Guid conversationId,
             IAIAgent agent,
             IAIAgent conversationTitleAgent,
-            IConversationService conversationService
+            IConversationService conversationService,
+            bool generateTitle
         )
         {
             _conversationId = conversationId;
             _agent = agent;
             _conversationTitleAgent = conversationTitleAgent;
             _conversationService = conversationService;
+            _generateTitle = generateTitle;
         }
 
         protected override async ValueTask<IEnumerable<ChatMessage>> InvokingCoreAsync(InvokingContext context, CancellationToken cancellationToken = default)
@@ -46,7 +49,12 @@ namespace SharPaz.AI.Application.AIContextProviders
 
             var updatedConversationMessages = UpdateConversationMessages(conversationMessages, requestMessages);
 
-            string? conversationTitle = conversationDto.Title ?? await GenerateConversationTitleAsync(updatedConversationMessages, cancellationToken);
+            string? conversationTitle = default;
+
+            if (_generateTitle)
+            {
+                conversationTitle = conversationDto.Title ?? await GenerateConversationTitleAsync(updatedConversationMessages, cancellationToken);
+            }
 
             ConversationDto updatedConversationDto = new()
             {
@@ -85,7 +93,12 @@ namespace SharPaz.AI.Application.AIContextProviders
             List<ChatMessage> chatMessages = [];
 
             var conversationDto = await _conversationService.GetByIdAsync(_conversationId, cancellationToken);
-            string? conversationTitle = conversationDto?.Title ?? await GenerateConversationTitleAsync([.. requestMessages, .. responseMessages], cancellationToken);
+
+            string? conversationTitle = default;
+            if (_generateTitle)
+            {
+                conversationTitle = conversationDto?.Title ?? await GenerateConversationTitleAsync([.. requestMessages, .. responseMessages], cancellationToken);
+            }
 
             if (conversationDto is null)
             {
@@ -117,7 +130,6 @@ namespace SharPaz.AI.Application.AIContextProviders
 
         private async Task<string?> GenerateConversationTitleAsync(List<ChatMessage> chatMessages, CancellationToken cancellationToken = default)
         {
-            return default;
             var conversationTitleAgent = await _conversationTitleAgent.GetChatAgentAsync(cancellationToken);
             List<ChatMessage> textChatMessages = chatMessages
                 .Select(message => new ChatMessage(

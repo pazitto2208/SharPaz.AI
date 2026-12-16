@@ -34,7 +34,6 @@ public class GenericAgent : BaseChatAgent
                 AIFunctionFactory.Create(codeInterpreterTool.ExecuteAsync),
             ]
         },
-        // aiContextProviders: [new ReasoningInstructionsProvider()],
         aiContextProviders:
         [
             new OpenApiToolsProvider(

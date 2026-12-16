@@ -159,7 +159,8 @@ namespace SharPaz.AI.Application.Services.A2A
                 conversationId: conversationId, 
                 agent: agent, 
                 conversationTitleAgent: _conversationTitleAgent,
-                conversationService: _conversationService);
+                conversationService: _conversationService,
+                generateTitle: false);
 
             return aiAgent
                 .AsBuilder()

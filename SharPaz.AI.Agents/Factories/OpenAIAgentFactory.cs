@@ -3,6 +3,7 @@ using SharPaz.AI.Agents.Models.AIAgent;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using OpenAI;
+using OpenAI.Chat;
 using OpenAI.Embeddings;
 using OpenAI.Responses;
 using System.ClientModel;
@@ -18,9 +19,16 @@ public class OpenAIAgentFactory : IAIAgentFactory
         ArgumentException.ThrowIfNullOrWhiteSpace(chatClientAgentOptions.ChatOptions.ModelId);
 
         OpenAIClient openAIClient = CreateOpenAIClient(aiAgentModelConfiguration.Endpoint, aiAgentModelConfiguration.ApiKey);
+        string modelId = chatClientAgentOptions.ChatOptions.ModelId;
+
+        if (!IsOfficialOpenAIEndpoint(aiAgentModelConfiguration.Endpoint))
+        {
+            IChatClient chatClient = openAIClient.GetChatClient(modelId).AsIChatClient();
+            return chatClient.AsAIAgent(options: chatClientAgentOptions);
+        }
+
 #pragma warning disable OPENAI001, MAAI001 // The Responses API is required for tool calls with reasoning models.
         ResponsesClient responsesClient = openAIClient.GetResponsesClient();
-        string modelId = chatClientAgentOptions.ChatOptions.ModelId;
 
         AIAgent agent = responsesClient.AsAIAgent(
             chatClientAgentOptions,
@@ -39,6 +47,13 @@ public class OpenAIAgentFactory : IAIAgentFactory
         EmbeddingClient embeddingClient = openAIClient.GetEmbeddingClient(aiAgentModelConfiguration.ModelId);
 
         return embeddingClient.AsIEmbeddingGenerator();
+    }
+
+    private static bool IsOfficialOpenAIEndpoint(string? endpoint)
+    {
+        return endpoint is null ||
+            Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) &&
+            string.Equals(uri.Host, "api.openai.com", StringComparison.OrdinalIgnoreCase);
     }
 
     private static OpenAIClient CreateOpenAIClient(string? endpoint, string? apiKey)
