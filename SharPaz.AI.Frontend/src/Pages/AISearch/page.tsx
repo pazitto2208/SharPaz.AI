@@ -132,6 +132,7 @@ export default function AISearchPage() {
                 <AISearchIndexingTable
                     indexings={indexingsContext.indexings}
                     loading={indexingsContext.loading}
+                    onDocumentClick={documentId => navigate(`/ai-searches/${searchId}/documents/${documentId}`)}
                 />
             </section>
 

@@ -5,9 +5,10 @@ import type { AISearchIndexingModel } from "../../Schemas/AISearch/AISearchIndex
 interface IProps {
     indexings: AISearchIndexingModel[]
     loading: boolean
+    onDocumentClick?: (documentId: string) => void
 }
 
-export default function AISearchIndexingTable({ indexings, loading }: IProps) {
+export default function AISearchIndexingTable({ indexings, loading, onDocumentClick }: IProps) {
     const localizationContext = useLocalizationContext()
 
     return (
@@ -25,7 +26,12 @@ export default function AISearchIndexingTable({ indexings, loading }: IProps) {
                 </TableHead>
                 <TableBody>
                     {!loading && indexings.map(indexing => (
-                        <TableRow key={indexing.documentId}>
+                        <TableRow
+                            key={indexing.id}
+                            hover={Boolean(onDocumentClick)}
+                            onClick={() => onDocumentClick?.(indexing.documentId)}
+                            sx={onDocumentClick ? { cursor: "pointer" } : undefined}
+                        >
                             <TableCell>{indexing.documentName}</TableCell>
                             <TableCell>
                                 <Chip

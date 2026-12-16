@@ -11,6 +11,7 @@ import AIAgentsDashboardPageLayout from './Layouts/AIAgent/AIAgentsDashboardPage
 import AISearchesPage from './Pages/AISearches/page.tsx'
 import AISearchApisPage from './Pages/AISearchApis/page.tsx'
 import AISearchPage from './Pages/AISearch/page.tsx'
+import AISearchDocumentPage from './Pages/AISearchDocument/page.tsx'
 import AISearchesPageLayout from './Layouts/AISearch/AISearchesPageLayout.tsx'
 import ChatPage from './Pages/Chat/page.tsx'
 import { ConversationsProvider } from './Contexts/Conversation/ConversationsContext.tsx'
@@ -78,6 +79,10 @@ const routes: RouteObject[] = [
                     {
                         path: ':searchId',
                         element: <AISearchPage />,
+                    },
+                    {
+                        path: ':searchId/documents/:documentId',
+                        element: <AISearchDocumentPage />,
                     },
                 ],
             },

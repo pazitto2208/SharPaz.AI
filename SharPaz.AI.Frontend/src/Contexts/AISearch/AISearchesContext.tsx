@@ -19,7 +19,7 @@ interface IAISearchesContextProps {
     update: (data: AISearchModel) => Promise<void>
     remove: (id: string) => Promise<void>
     uploadDocument: (searchId: string, file: File) => Promise<string | undefined>
-    deleteDocument: (searchId: string, parentId: string) => Promise<void>
+    deleteDocument: (searchId: string, parentId: string) => Promise<boolean>
     query: (searchId: string, query: string, top: number, searchType: AISearchTypeModel) => Promise<AISearchResultModel[]>
 }
 
@@ -126,7 +126,7 @@ export function AISearchesProvider({ children }: IProps) {
         }
     }
 
-    async function deleteDocument(searchId: string, parentId: string) {
+    async function deleteDocument(searchId: string, parentId: string): Promise<boolean> {
         setLoading(true)
         try {
             const response = await fetch(`${BASE_URL}/${searchId}/documents/${parentId}`, {
@@ -135,9 +135,11 @@ export function AISearchesProvider({ children }: IProps) {
             })
             if (!response.ok) throw new Error(`Unable to delete indexed document: HTTP ${response.status}`)
             notificationContext.showNotification(localizationContext.t["successMessageOnDelete"], "success")
+            return true
         } catch (error) {
             console.error(error)
             notificationContext.showNotification(localizationContext.t["errorMessageOnDelete"], "error")
+            return false
         } finally {
             setLoading(false)
         }

@@ -224,6 +224,8 @@
     "searchUploadSuccess": "Document uploaded and indexed successfully.",
     "searchUploadError": "An error occurred while uploading the document.",
     "searchQueryError": "An error occurred while querying the search index.",
+    "documentDetails": "Document details",
+    "backToSearch": "Back to search",
     "documentIndexingStatuses": "Document indexing statuses",
     "noDocumentIndexingStatuses": "No document indexing statuses found.",
     "pages": "Pages",

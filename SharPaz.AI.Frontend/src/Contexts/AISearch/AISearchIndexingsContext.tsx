@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useCallback, useContext, useState } from "react"
+import { createContext, type ReactNode, useContext, useState } from "react"
 import { useLocalizationContext } from "../Localization/LocalizationContext"
 import { useNotificationContext } from "../Notification/NotificationContext"
 import {
@@ -33,13 +33,11 @@ export function AISearchIndexingsProvider({ children }: IProps) {
     const notificationContext = useNotificationContext()
     const localizationContext = useLocalizationContext()
 
-    const getAllLatest = useCallback(async (searchId: string) => {
+    async function getAll(url: string) {
         setLoading(true)
         setIndexings([])
         try {
-            const response = await fetch(`${BASE_URL}/${searchId}/indexing`, {
-                headers: createHeaders(),
-            })
+            const response = await fetch(url, { headers: createHeaders() })
             if (!response.ok) throw new Error(`Unable to load document indexing statuses: HTTP ${response.status}`)
             setIndexings(AISearchIndexingArraySchema.parse(await response.json()))
         } catch (error) {
@@ -48,7 +46,11 @@ export function AISearchIndexingsProvider({ children }: IProps) {
         } finally {
             setLoading(false)
         }
-    }, [localizationContext.t, notificationContext])
+    }
+
+    async function getAllLatest(searchId: string) {
+        await getAll(`${BASE_URL}/${searchId}/indexing`)
+    }
 
     return (
         <AISearchIndexingsContext.Provider value={{ loading, indexings, getAllLatest }}>
