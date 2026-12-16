@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from "react"
+import { useEffect, useState, type ChangeEvent } from "react"
 import { Alert, Button, Card, CardContent, Chip, FormControl, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material"
 import Accordion from "@mui/material/Accordion"
 import AccordionDetails from "@mui/material/AccordionDetails"
@@ -11,6 +11,8 @@ import { useLocalizationContext } from "../../Contexts/Localization/Localization
 import { AISearchTypeSchema, type AISearchModel, type AISearchResultModel, type AISearchTypeModel } from "../../Schemas/AISearch/AISearchSchema"
 import ConfirmationDialog from "../../Components/Dialogs/Confirmation/ConfirmationDialog"
 import AISearchDialog from "../../Components/Dialogs/AISearch/AISearchDialog"
+import AISearchIndexingTable from "../../Components/Tables/AISearchIndexingTable"
+import { useAISearchIndexingsContext } from "../../Contexts/AISearch/AISearchIndexingsContext"
 
 export default function AISearchPage() {
     const { searchId } = useParams<{ searchId: string }>()
@@ -28,6 +30,11 @@ export default function AISearchPage() {
     const [searchToSave, setSearchToSave] = useState<AISearchModel | undefined>()
     const [confirmSaveOpen, setConfirmSaveOpen] = useState(false)
     const [deleteSearchDialogOpen, setDeleteSearchDialogOpen] = useState(false)
+    const indexingsContext = useAISearchIndexingsContext()
+
+    useEffect(() => {
+        if (searchId) void indexingsContext.getAllLatest(searchId)
+    }, [searchId])
 
     if (!searchId) return <Navigate to={'/ai-searches'} />
 
@@ -61,10 +68,14 @@ export default function AISearchPage() {
         setResults(await searchesContext.query(searchId, queryText, top, searchType))
     }
 
-    const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-        const selectedFile = event.currentTarget.files?.[0]
-        if (selectedFile) void searchesContext.uploadDocument(searchId, selectedFile)
-        event.currentTarget.value = ""
+    const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+        const input = event.currentTarget
+        const selectedFile = input.files?.[0]
+        input.value = ""
+        if (selectedFile) {
+            await searchesContext.uploadDocument(searchId, selectedFile)
+            await indexingsContext.getAllLatest(searchId)
+        }
     }
 
     const handleDeleteSearch = () => {
@@ -115,6 +126,14 @@ export default function AISearchPage() {
                     </Button>
                 </div>
             </div>
+
+            <section style={{ display: "flex", flexDirection: "column", gap: "1em" }}>
+                <Typography variant="h5">{localizationContext.t["documentIndexingStatuses"]}</Typography>
+                <AISearchIndexingTable
+                    indexings={indexingsContext.indexings}
+                    loading={indexingsContext.loading}
+                />
+            </section>
 
             <section style={{ display: "flex", flexDirection: "column", gap: "1em" }}>
                 <Card variant="outlined">
