@@ -19,19 +19,15 @@ public sealed class OpenApiToolsProvider : AIContextProvider
 {
     private static readonly HttpClient SharedHttpClient = new();
     private readonly IAIAgentOpenApiToolService _toolService;
-    private readonly ILogger<OpenApiToolsProvider> _logger;
     private readonly string _agentName;
 
     public OpenApiToolsProvider(
         IAIAgentOpenApiToolService toolService,
-        ILogger<OpenApiToolsProvider> logger,
         string agentName)
     {
         ArgumentNullException.ThrowIfNull(toolService);
-        ArgumentNullException.ThrowIfNull(logger);
         ArgumentNullException.ThrowIfNull(agentName);
         _toolService = toolService;
-        _logger = logger;
         _agentName = agentName;
     }
 
@@ -61,13 +57,6 @@ public sealed class OpenApiToolsProvider : AIContextProvider
                         var contentTypes = operation.RequestBody.Content is { } content
                             ? string.Join(", ", content.Keys)
                             : "none";
-                        _logger.LogWarning(
-                            "Skipping OpenAPI operation {OperationId} ({Method} {Path}) for tool {ToolId}: request body media types {ContentTypes} are not supported.",
-                            operation.OperationId,
-                            method,
-                            path,
-                            configuration.Id,
-                            contentTypes);
                         continue;
                     }
 
@@ -181,11 +170,6 @@ public sealed class OpenApiToolsProvider : AIContextProvider
         }
         catch (Exception exception)
         {
-            _logger.LogWarning(
-                exception,
-                "OpenAPI operation failed for tool {ToolId} and method {Method}.",
-                configuration.Id,
-                method);
             return new ToolResultModel<string>
             {
                 Success = false,

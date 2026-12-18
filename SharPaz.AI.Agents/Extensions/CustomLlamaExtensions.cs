@@ -2,7 +2,6 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using SharPaz.AI.Document.Extensions;
 using LLama;
 using LLama.Abstractions;
 using Microsoft.Extensions.AI;
@@ -383,53 +382,53 @@ namespace SharPaz.AI.Agents.Extensions
 
         private void AddMediaContents(DataContent dataContent, List<AIContent> contents)
         {
-            var mediaBytes = dataContent.Data.ToArray();
-            var mediaType = dataContent.MediaType
-                .Split(';', 2)[0]
-                .Trim()
-                .ToLowerInvariant()
-                ?? mediaBytes.GetContentType();
+            // var mediaBytes = dataContent.Data.ToArray();
+            // var mediaType = dataContent.MediaType
+            //     .Split(';', 2)[0]
+            //     .Trim()
+            //     .ToLowerInvariant()
+            //     ?? mediaBytes.GetContentType();
 
-            switch (mediaType)
-            {
-                case "application/pdf":
-                case "image/png":
-                case "image/jpeg":
-                case "image/gif":
-                    var visionWeights = _executor.ClipModel
-                        ?? throw new InvalidOperationException("This LlamaSharp model has no vision encoder configured. Add a compatible mmproj GGUF file to the model directory.");
-                    if (!visionWeights.SupportsVision)
-                    {
-                        throw new InvalidOperationException("This LlamaSharp model does not support vision inputs.");
-                    }
+            // switch (mediaType)
+            // {
+            //     case "application/pdf":
+            //     case "image/png":
+            //     case "image/jpeg":
+            //     case "image/gif":
+            //         var visionWeights = _executor.ClipModel
+            //             ?? throw new InvalidOperationException("This LlamaSharp model has no vision encoder configured. Add a compatible mmproj GGUF file to the model directory.");
+            //         if (!visionWeights.SupportsVision)
+            //         {
+            //             throw new InvalidOperationException("This LlamaSharp model does not support vision inputs.");
+            //         }
 
-                    var pages = mediaBytes.EnumeratePaginatedBytesImages(PdfPageWidth, PdfPageHeight, mediaType);
+            //         var pages = mediaBytes.EnumeratePaginatedBytesImages(PdfPageWidth, PdfPageHeight, mediaType);
 
-                    foreach (var page in pages)
-                    {
-                        AddVisionEmbed(visionWeights.LoadMedia(page), contents);
-                    }
-                    break;
+            //         foreach (var page in pages)
+            //         {
+            //             AddVisionEmbed(visionWeights.LoadMedia(page), contents);
+            //         }
+            //         break;
 
-                case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
-                case "application/vnd.ms-excel":
-                case "text/csv":
-                case "application/csv":
-                    var spreadsheetPages = mediaBytes.ExtractSpreadsheetPages(mediaType);
+            //     case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+            //     case "application/vnd.ms-excel":
+            //     case "text/csv":
+            //     case "application/csv":
+            //         var spreadsheetPages = mediaBytes.ExtractSpreadsheetPages(mediaType);
 
-                    foreach (var page in spreadsheetPages)
-                    {
-                        contents.Add(new TextContent($"Tabular file content:\n{page.Text}"));
-                    }
-                    break;
+            //         foreach (var page in spreadsheetPages)
+            //         {
+            //             contents.Add(new TextContent($"Tabular file content:\n{page.Text}"));
+            //         }
+            //         break;
 
-                case "application/json":
-                    contents.Add(new TextContent(Encoding.UTF8.GetString(mediaBytes)));
-                    break;
+            //     case "application/json":
+            //         contents.Add(new TextContent(Encoding.UTF8.GetString(mediaBytes)));
+            //         break;
 
-                default:
-                    throw new NotSupportedException($"The attached file with media type '{dataContent.MediaType}' (detected as '{mediaType}') is not a supported image, PDF, Excel, or CSV document.");
-            }
+            //     default:
+            //         throw new NotSupportedException($"The attached file with media type '{dataContent.MediaType}' (detected as '{mediaType}') is not a supported image, PDF, Excel, or CSV document.");
+            // }
         }
 
         private void AddVisionEmbed(LLama.Native.SafeMtmdEmbed embed, List<AIContent> contents)

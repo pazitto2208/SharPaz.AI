@@ -20,12 +20,12 @@ public class GenericAgent : BaseChatAgent
         IAIAgentApiService aiAgentApiService,
         AISearchTool aiSearchTool,
         CodeInterpreterTool codeInterpreterTool,
-        IAIAgentOpenApiToolService aiAgentOpenApiToolService,
-        ILogger<OpenApiToolsProvider> openApiToolsProviderLogger
+        IAIAgentOpenApiToolService aiAgentOpenApiToolService
     ) : base(
         aiAgentFactory: aiAgentFactory,
         aiAgentConfigurationService: aiAgentConfigurationService,
         aiAgentApiService: aiAgentApiService,
+        aiAgentOpenApiToolService: aiAgentOpenApiToolService,
         chatOptions: new ChatOptions
         {
             Tools = [
@@ -34,13 +34,7 @@ public class GenericAgent : BaseChatAgent
                 AIFunctionFactory.Create(codeInterpreterTool.ExecuteAsync),
             ]
         },
-        aiContextProviders:
-        [
-            new OpenApiToolsProvider(
-                aiAgentOpenApiToolService,
-                openApiToolsProviderLogger,
-                nameof(GenericAgent))
-        ],
+        aiContextProviders: [],
         aiAgentInstructionsService: aiAgentInstructionsService
     )
     {

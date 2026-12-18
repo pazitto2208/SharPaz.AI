@@ -6,6 +6,7 @@ using SharPaz.AI.Application.Abstractions.AIAgent;
 using SharPaz.AI.Application.AIContextProviders;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Logging;
 
 namespace SharPaz.AI.Application.Agents;
 
@@ -15,6 +16,7 @@ public abstract class BaseChatAgent : IAIAgent
     private readonly IAIAgentInstructionsService? _aiAgentInstructionsService;
     private readonly IAIAgentConfigurationService _aiAgentConfigurationService;
     private readonly IAIAgentApiService _aiAgentApiService;
+    private readonly IAIAgentOpenApiToolService? _aiAgentOpenApiToolService;
     private readonly ChatOptions _chatOptions;
     private readonly IList<AIContextProvider>? _aiContextProviders;
     private AIAgent? _aiAgent;
@@ -27,6 +29,7 @@ public abstract class BaseChatAgent : IAIAgent
         IAIAgentFactory aiAgentFactory,
         IAIAgentConfigurationService aiAgentConfigurationService,
         IAIAgentApiService aiAgentApiService,
+        IAIAgentOpenApiToolService? aiAgentOpenApiToolService = null,
         ChatOptions? chatOptions = null,
         IList<AIContextProvider>? aiContextProviders = null,
         IAIAgentInstructionsService? aiAgentInstructionsService = null
@@ -36,6 +39,7 @@ public abstract class BaseChatAgent : IAIAgent
         _aiAgentFactory = aiAgentFactory;
         _aiAgentConfigurationService = aiAgentConfigurationService;
         _aiAgentApiService = aiAgentApiService;
+        _aiAgentOpenApiToolService = aiAgentOpenApiToolService;
         _chatOptions = chatOptions ?? new();
         _aiContextProviders = aiContextProviders;
         _aiAgentInstructionsService = aiAgentInstructionsService;
@@ -62,8 +66,14 @@ public abstract class BaseChatAgent : IAIAgent
         List<AIContextProvider> aiContextProviders = [
             .. _aiContextProviders ?? [],
             new RepositoryInstructionsProvider(_aiAgentInstructionsService, Name),
-            new OpenAIMessagesProvider()
+            new SafeAIContentProvider(),
+            new OpenAIMessagesProvider(),
         ];
+
+        if (_aiAgentOpenApiToolService is not null)
+        {
+            aiContextProviders.Add(new OpenApiToolsProvider(_aiAgentOpenApiToolService, Name));
+        }
 
         var aiAgentConfiguration = await _aiAgentConfigurationService.GetActiveByAgentNameAsync(Name, cancellationToken);
         ArgumentNullException.ThrowIfNull(aiAgentConfiguration);
